@@ -4,6 +4,8 @@
 
 #include <array>
 
+#include "Chip8.hpp"
+
 class Debugger;
 
 class SDLApp {
@@ -11,13 +13,8 @@ public:
     SDLApp();
     ~SDLApp();
 
-    static constexpr std::size_t KeyCount{16};
-    static constexpr std::size_t DisplayWidth{64};
-    static constexpr std::size_t DisplayHeight{32};
-    static constexpr std::size_t FontTableSize{80};
-
-    bool processEvents(std::array<uint8_t, KeyCount>& keypad, Debugger& debugger);
-    void renderDisplay(const std::array<uint8_t, DisplayWidth * DisplayHeight>& display);
+    bool processEvents(std::array<std::uint8_t, Chip8::KeyCount>& keypad, Debugger& debugger);
+    void renderDisplay(const std::array<std::uint8_t, Chip8::DisplayWidth * Chip8::DisplayHeight>& display);
 
 private:
     SDL_Window* window_{nullptr};

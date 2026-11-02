@@ -32,7 +32,7 @@ int main(int argc, char* argv[]) {
         auto frameStart = std::chrono::steady_clock::now();
 
         running = app.processEvents(chip8.keypad(), debugger);
-        for (int i = 0; i < cyclePerFrame; ++i) {
+        for (std::size_t i = 0; i < cyclePerFrame; ++i) {
             if (debugger.isPaused()) {
                 if (debugger.takeStepRequest()) {
                     chip8.cpuCycle();

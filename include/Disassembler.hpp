@@ -6,6 +6,6 @@
 class Chip8;
 
 namespace Disassembler {
-    std::string decode(uint16_t opcode);
+    std::string decode(std::uint16_t opcode);
     void printDisassembly(Chip8& chip8);
 }; 

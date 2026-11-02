@@ -6,12 +6,12 @@
 
 #include "Chip8.hpp"
 
-std::string Disassembler::decode(uint16_t opcode) {
-    const uint8_t x = (opcode & 0x0F00) >> 8;
-    const uint8_t y = (opcode & 0x00F0) >> 4;
-    const uint8_t n = opcode & 0x000F;
-    const uint8_t kk = opcode & 0x00FF;
-    const uint16_t nnn = opcode & 0x0FFF;
+std::string Disassembler::decode(std::uint16_t opcode) {
+    const std::uint8_t x = (opcode & 0x0F00) >> 8;
+    const std::uint8_t y = (opcode & 0x00F0) >> 4;
+    const std::uint8_t n = opcode & 0x000F;
+    const std::uint8_t kk = opcode & 0x00FF;
+    const std::uint16_t nnn = opcode & 0x0FFF;
 
     std::stringstream ss;
 
@@ -188,12 +188,12 @@ std::string Disassembler::decode(uint16_t opcode) {
 
 void Disassembler::printDisassembly(Chip8& chip8) {
     const auto& memory = chip8.memory();
-    const uint16_t programCounter = chip8.programCounter();
-    uint16_t start = (programCounter >= 10) ? programCounter - 10 : 0;
+    const std::uint16_t programCounter = chip8.programCounter();
+    std::uint16_t start = (programCounter >= 10) ? programCounter - 10 : 0;
 
-    for (size_t pc = start; pc < start + 20; pc += 2) {
+    for (std::size_t pc = start; pc < start + 20; pc += 2) {
         if (pc + 1 >= memory.size()) break;
-        uint16_t opcode = (memory[pc] << 8) | memory[pc + 1];
+        std::uint16_t opcode = (memory[pc] << 8) | memory[pc + 1];
         if (pc == programCounter) {
             std::cout << "->    ";
         } else {

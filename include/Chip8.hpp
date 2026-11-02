@@ -8,6 +8,16 @@
 
 class Chip8 {
 public:
+    static constexpr std::size_t RegisterCount{16};
+    static constexpr std::size_t MemorySize{4096};
+    static constexpr std::size_t StackSize{16};
+    static constexpr std::uint16_t StartAddress{0x200};
+    static constexpr std::size_t KeyCount{16};
+    static constexpr std::size_t DisplayWidth{64};
+    static constexpr std::size_t DisplayHeight{32};
+    static constexpr std::size_t FontTableSize{80};
+    static constexpr std::size_t FontsStartAddress{0x50};
+
     Chip8();
     void cpuCycle();
     void cpuFetch();
@@ -17,18 +27,27 @@ public:
     void updateTimers();
     void resetDrawFlag();
 
-    uint16_t programCounter() const {
+    std::uint16_t programCounter() const {
         return programCounter_;
     }
-    uint16_t opcode() const {
+    std::uint16_t opcode() const {
         return opcode_;
     }
-    uint16_t indexRegister() const {
+    std::uint16_t indexRegister() const {
         return indexRegister_;
     }
-    uint16_t stackPointer() const {
+    std::uint16_t stackPointer() const {
         return stackPointer_;
     }
+
+    std::uint8_t delayTimer() const {
+        return delayTimer_;
+    }
+
+    std::uint8_t soundTimer() const {
+        return soundTimer_;
+    }
+
     bool drawFlag() const {
         return drawFlag_;
     }
@@ -51,13 +70,6 @@ public:
     void initialize();
     void setFontsTable();
 
-    using opcodeFunc = void (Chip8::*)();
-    std::array<opcodeFunc, 0xF + 1> table;
-    std::array<opcodeFunc, 0xFF + 1> table0;
-    std::array<opcodeFunc, 0xF + 1> table8;
-    std::array<opcodeFunc, 0xFF + 1> tableE;
-    std::array<opcodeFunc, 0xFF + 1> tableF;
-
     void setupDispatchTable();
     void tableDispatch();
     void table0Dispatch();
@@ -65,13 +77,13 @@ public:
     void tableEDispatch();
     void tableFDispatch();
 
-    uint16_t decodeNNN() const;
-    uint8_t decodeN() const;
-    uint8_t decodeX() const;
-    uint8_t decodeY() const;
-    uint8_t decodeKK() const;
-    void jump(uint16_t addr);
-    uint8_t getRandByte();
+    std::uint16_t decodeNNN() const;
+    std::uint8_t decodeN() const;
+    std::uint8_t decodeX() const;
+    std::uint8_t decodeY() const;
+    std::uint8_t decodeKK() const;
+    void jump(std::uint16_t addr);
+    std::uint8_t getRandByte();
 
     void opcodeNull();
 
@@ -213,16 +225,7 @@ public:
     void opcodeFx65();
 
 private:
-    static constexpr std::size_t RegisterCount{16};
-    static constexpr std::size_t MemorySize{4096};
-    static constexpr std::size_t StackSize{16};
-    static constexpr uint16_t StartAddress{0x200};
-    static constexpr std::size_t KeyCount{16};
-    static constexpr std::size_t DisplayWidth{64};
-    static constexpr std::size_t DisplayHeight{32};
-    static constexpr std::size_t FontTableSize{80};
-    static constexpr std::size_t FontsStartAddress{0x50};
-    static constexpr std::array<uint8_t, FontTableSize> fontTable{
+    static constexpr std::array<std::uint8_t, FontTableSize> fontTable{
         0xF0, 0x90, 0x90, 0x90, 0xF0,  // 0
         0x20, 0x60, 0x20, 0x20, 0x70,  // 1
         0xF0, 0x10, 0xF0, 0x80, 0xF0,  // 2
@@ -241,20 +244,27 @@ private:
         0xF0, 0x80, 0xF0, 0x80, 0x80   // F
     };
 
-    std::array<uint8_t, RegisterCount> registers_{};
-    std::array<uint8_t, MemorySize> memory_{};
-    std::array<uint16_t, StackSize> stack_{};
-    std::array<uint8_t, KeyCount> keypad_{};
-    std::array<uint8_t, DisplayWidth * DisplayHeight> display_{};
+    std::array<std::uint8_t, RegisterCount> registers_{};
+    std::array<std::uint8_t, MemorySize> memory_{};
+    std::array<std::uint16_t, StackSize> stack_{};
+    std::array<std::uint8_t, KeyCount> keypad_{};
+    std::array<std::uint8_t, DisplayWidth * DisplayHeight> display_{};
 
-    uint16_t indexRegister_{};
-    uint16_t programCounter_{StartAddress};
-    uint16_t opcode_{};
-    uint8_t stackPointer_{};
-    uint8_t delayTimer_{};
-    uint8_t soundTimer_{};
+    std::uint16_t indexRegister_{};
+    std::uint16_t programCounter_{StartAddress};
+    std::uint16_t opcode_{};
+    std::uint8_t stackPointer_{};
+    std::uint8_t delayTimer_{};
+    std::uint8_t soundTimer_{};
     bool drawFlag_{false};
 
     std::mt19937 rng{std::random_device{}()};
     std::uniform_int_distribution<int> randByte{0, 255U};
+
+    using opcodeFunc = void (Chip8::*)();
+    std::array<opcodeFunc, 0xF + 1> table;
+    std::array<opcodeFunc, 0xFF + 1> table0;
+    std::array<opcodeFunc, 0xF + 1> table8;
+    std::array<opcodeFunc, 0xFF + 1> tableE;
+    std::array<opcodeFunc, 0xFF + 1> tableF;
 };

@@ -4,7 +4,8 @@
 
 SDLApp::SDLApp() {
     SDL_Init(SDL_INIT_VIDEO);
-    window_ = SDL_CreateWindow("CHIP-8", DisplayWidth * Scale, DisplayHeight * Scale, 0);
+    window_ =
+        SDL_CreateWindow("CHIP-8", Chip8::DisplayWidth * Scale, Chip8::DisplayHeight * Scale, 0);
     renderer_ = SDL_CreateRenderer(window_, nullptr);
 }
 
@@ -14,7 +15,7 @@ SDLApp::~SDLApp() {
     SDL_Quit();
 }
 
-bool SDLApp::processEvents(std::array<uint8_t, KeyCount>& keypad, Debugger& debugger) {
+bool SDLApp::processEvents(std::array<std::uint8_t, Chip8::KeyCount>& keypad, Debugger& debugger) {
     SDL_Event event;
     while (SDL_PollEvent(&event)) {
         if (event.type == SDL_EVENT_QUIT) return false;
@@ -92,14 +93,15 @@ bool SDLApp::processEvents(std::array<uint8_t, KeyCount>& keypad, Debugger& debu
     return true;
 }
 
-void SDLApp::renderDisplay(const std::array<uint8_t, DisplayWidth * DisplayHeight>& display) {
+void SDLApp::renderDisplay(
+    const std::array<std::uint8_t, Chip8::DisplayWidth * Chip8::DisplayHeight>& display) {
     SDL_SetRenderDrawColor(renderer_, 0, 0, 0, 255);
     SDL_RenderClear(renderer_);
 
     SDL_SetRenderDrawColor(renderer_, 255, 255, 255, 255);
 
-    for (uint8_t y = 0; y < DisplayHeight; ++y) {
-        for (uint8_t x = 0; x < DisplayWidth; ++x) {
+    for (std::size_t y = 0; y < Chip8::DisplayHeight; ++y) {
+        for (std::size_t x = 0; x < Chip8::DisplayWidth; ++x) {
             if (!display[y * 64 + x]) continue;
             SDL_FRect rect{static_cast<float>(x * Scale), static_cast<float>(y * Scale),
                            static_cast<float>(Scale), static_cast<float>(Scale)};

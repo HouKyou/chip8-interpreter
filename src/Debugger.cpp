@@ -11,7 +11,7 @@ void Debugger::printState(const Chip8& chip8) {
               << std::setw(3) << chip8.indexRegister();
 
     const auto& stack = chip8.stack();
-    const uint16_t stackPointer = chip8.stackPointer();
+    const std::uint16_t stackPointer = chip8.stackPointer();
     std::cout << "\nSP: 0x" << std::setw(3) << stackPointer << " Top: ";
     if (stackPointer == 0) {
         std::cout << "Empty";
@@ -23,7 +23,7 @@ void Debugger::printState(const Chip8& chip8) {
 
     const auto& registers = chip8.registers();
     std::cout << "Register state:" << '\n';
-    for (size_t i = 0; i < registers.size() / 2; ++i) {
+    for (std::size_t i = 0; i < registers.size() / 2; ++i) {
         std::cout << "V" << std::hex << std::uppercase << i << ": 0x" << std::setfill('0')
                   << std::setw(2) << static_cast<int>(registers[i]);
         std::cout << "        ";
