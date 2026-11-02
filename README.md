@@ -153,4 +153,4 @@ Example:
 
 ---
 
-This project was developed for educational purposes and to explore:
+This project was developed for educational purposes.
