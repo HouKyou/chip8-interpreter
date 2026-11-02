@@ -9,12 +9,61 @@
 class Chip8 {
 public:
     Chip8();
+    void cpuCycle();
+    void cpuFetch();
 
     bool readRom(const std::filesystem::path& romPath);
     void dumpMemory() const;
+    void updateTimers();
+    void resetDrawFlag();
+
+    uint16_t programCounter() const {
+        return programCounter_;
+    }
+    uint16_t opcode() const {
+        return opcode_;
+    }
+    uint16_t indexRegister() const {
+        return indexRegister_;
+    }
+    uint16_t stackPointer() const {
+        return stackPointer_;
+    }
+    bool drawFlag() const {
+        return drawFlag_;
+    }
+    const auto& registers() const {
+        return registers_;
+    }
+    const auto& stack() const {
+        return stack_;
+    }
+    const auto& memory() const {
+        return memory_;
+    }
+    const auto& display() const {
+        return display_;
+    }
+    auto& keypad() {
+        return keypad_;
+    }
 
     void initialize();
     void setFontsTable();
+
+    using opcodeFunc = void (Chip8::*)();
+    std::array<opcodeFunc, 0xF + 1> table;
+    std::array<opcodeFunc, 0xFF + 1> table0;
+    std::array<opcodeFunc, 0xF + 1> table8;
+    std::array<opcodeFunc, 0xFF + 1> tableE;
+    std::array<opcodeFunc, 0xFF + 1> tableF;
+
+    void setupDispatchTable();
+    void tableDispatch();
+    void table0Dispatch();
+    void table8Dispatch();
+    void tableEDispatch();
+    void tableFDispatch();
 
     uint16_t decodeNNN() const;
     uint8_t decodeN() const;
