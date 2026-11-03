@@ -86,7 +86,7 @@ void Chip8::initialize() {
 }
 
 void Chip8::setFontsTable() {
-    std::copy(fontTable.begin(), fontTable.end(), memory_.begin() + FontsStartAddress);
+    std::copy(fontTable.begin(), fontTable.end(), memory_.begin() + FontStartAddress);
 }
 
 void Chip8::setupDispatchTable() {
@@ -101,6 +101,7 @@ void Chip8::setupDispatchTable() {
     table[0x2] = &Chip8::opcode2nnn;
     table[0x3] = &Chip8::opcode3xkk;
     table[0x4] = &Chip8::opcode4xkk;
+    table[0x5] = &Chip8::opcode5xy0;
     table[0x6] = &Chip8::opcode6xkk;
     table[0x7] = &Chip8::opcode7xkk;
     table[0x8] = &Chip8::table8Dispatch;
@@ -396,7 +397,7 @@ void Chip8::opcodeFx1E() {
 
 void Chip8::opcodeFx29() {
     const std::uint8_t x = decodeX();
-    indexRegister_ = registers_[x] * 5 + FontsStartAddress;
+    indexRegister_ = registers_[x] * 5 + FontStartAddress;
 }
 
 void Chip8::opcodeFx33() {

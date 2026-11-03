@@ -16,7 +16,25 @@ public:
     static constexpr std::size_t DisplayWidth{64};
     static constexpr std::size_t DisplayHeight{32};
     static constexpr std::size_t FontTableSize{80};
-    static constexpr std::size_t FontsStartAddress{0x50};
+    static constexpr std::size_t FontStartAddress{0x50};
+    static constexpr std::array<std::uint8_t, FontTableSize> fontTable{
+        0xF0, 0x90, 0x90, 0x90, 0xF0,  // 0
+        0x20, 0x60, 0x20, 0x20, 0x70,  // 1
+        0xF0, 0x10, 0xF0, 0x80, 0xF0,  // 2
+        0xF0, 0x10, 0xF0, 0x10, 0xF0,  // 3
+        0x90, 0x90, 0xF0, 0x10, 0x10,  // 4
+        0xF0, 0x80, 0xF0, 0x10, 0xF0,  // 5
+        0xF0, 0x80, 0xF0, 0x90, 0xF0,  // 6
+        0xF0, 0x10, 0x20, 0x40, 0x40,  // 7
+        0xF0, 0x90, 0xF0, 0x90, 0xF0,  // 8
+        0xF0, 0x90, 0xF0, 0x10, 0xF0,  // 9
+        0xF0, 0x90, 0xF0, 0x90, 0x90,  // A
+        0xE0, 0x90, 0xE0, 0x90, 0xE0,  // B
+        0xF0, 0x80, 0x80, 0x80, 0xF0,  // C
+        0xE0, 0x90, 0x90, 0x90, 0xE0,  // D
+        0xF0, 0x80, 0xF0, 0x80, 0xF0,  // E
+        0xF0, 0x80, 0xF0, 0x80, 0x80   // F
+    };
 
     Chip8();
     void cpuCycle();
@@ -67,6 +85,58 @@ public:
         return keypad_;
     }
 
+    // Test helpers
+    void writeMemory(std::uint16_t address, std::uint8_t val) {
+        memory_[address] = val;
+    }
+    void writeDisplay(std::uint16_t address, std::uint8_t val) {
+        display_[address] = val;
+    }
+    void setDelayTimer(std::uint8_t val) {
+        delayTimer_ = val;
+    }
+    void setSoundTimer(std::uint8_t val) {
+        soundTimer_ = val;
+    }
+    void writeDrawFlag(bool val) {
+        drawFlag_ = val;
+    }
+    void pushStack(std::uint16_t val) {
+        stack_[stackPointer_++] = val;
+    }
+    void writeRegister(std::uint8_t index, std::uint8_t val) {
+        registers_[index] = val;
+    }
+
+    void setIndexRegister(std::uint16_t value) {
+        indexRegister_ = value;
+    }
+
+private:
+    std::array<std::uint8_t, RegisterCount> registers_{};
+    std::array<std::uint8_t, MemorySize> memory_{};
+    std::array<std::uint16_t, StackSize> stack_{};
+    std::array<std::uint8_t, KeyCount> keypad_{};
+    std::array<std::uint8_t, DisplayWidth * DisplayHeight> display_{};
+
+    std::uint16_t indexRegister_{};
+    std::uint16_t programCounter_{StartAddress};
+    std::uint16_t opcode_{};
+    std::uint8_t stackPointer_{};
+    std::uint8_t delayTimer_{};
+    std::uint8_t soundTimer_{};
+    bool drawFlag_{false};
+
+    std::mt19937 rng{std::random_device{}()};
+    std::uniform_int_distribution<int> randByte{0, 255U};
+
+    using opcodeFunc = void (Chip8::*)();
+    std::array<opcodeFunc, 0xF + 1> table;
+    std::array<opcodeFunc, 0xFF + 1> table0;
+    std::array<opcodeFunc, 0xF + 1> table8;
+    std::array<opcodeFunc, 0xFF + 1> tableE;
+    std::array<opcodeFunc, 0xFF + 1> tableF;
+
     void initialize();
     void setFontsTable();
 
@@ -82,6 +152,7 @@ public:
     std::uint8_t decodeX() const;
     std::uint8_t decodeY() const;
     std::uint8_t decodeKK() const;
+
     void jump(std::uint16_t addr);
     std::uint8_t getRandByte();
 
@@ -223,48 +294,4 @@ public:
     // Fx65 - LD Vx, [I]
     // Read registers V0 through Vx from memory starting at location I.
     void opcodeFx65();
-
-private:
-    static constexpr std::array<std::uint8_t, FontTableSize> fontTable{
-        0xF0, 0x90, 0x90, 0x90, 0xF0,  // 0
-        0x20, 0x60, 0x20, 0x20, 0x70,  // 1
-        0xF0, 0x10, 0xF0, 0x80, 0xF0,  // 2
-        0xF0, 0x10, 0xF0, 0x10, 0xF0,  // 3
-        0x90, 0x90, 0xF0, 0x10, 0x10,  // 4
-        0xF0, 0x80, 0xF0, 0x10, 0xF0,  // 5
-        0xF0, 0x80, 0xF0, 0x90, 0xF0,  // 6
-        0xF0, 0x10, 0x20, 0x40, 0x40,  // 7
-        0xF0, 0x90, 0xF0, 0x90, 0xF0,  // 8
-        0xF0, 0x90, 0xF0, 0x10, 0xF0,  // 9
-        0xF0, 0x90, 0xF0, 0x90, 0x90,  // A
-        0xE0, 0x90, 0xE0, 0x90, 0xE0,  // B
-        0xF0, 0x80, 0x80, 0x80, 0xF0,  // C
-        0xE0, 0x90, 0x90, 0x90, 0xE0,  // D
-        0xF0, 0x80, 0xF0, 0x80, 0xF0,  // E
-        0xF0, 0x80, 0xF0, 0x80, 0x80   // F
-    };
-
-    std::array<std::uint8_t, RegisterCount> registers_{};
-    std::array<std::uint8_t, MemorySize> memory_{};
-    std::array<std::uint16_t, StackSize> stack_{};
-    std::array<std::uint8_t, KeyCount> keypad_{};
-    std::array<std::uint8_t, DisplayWidth * DisplayHeight> display_{};
-
-    std::uint16_t indexRegister_{};
-    std::uint16_t programCounter_{StartAddress};
-    std::uint16_t opcode_{};
-    std::uint8_t stackPointer_{};
-    std::uint8_t delayTimer_{};
-    std::uint8_t soundTimer_{};
-    bool drawFlag_{false};
-
-    std::mt19937 rng{std::random_device{}()};
-    std::uniform_int_distribution<int> randByte{0, 255U};
-
-    using opcodeFunc = void (Chip8::*)();
-    std::array<opcodeFunc, 0xF + 1> table;
-    std::array<opcodeFunc, 0xFF + 1> table0;
-    std::array<opcodeFunc, 0xF + 1> table8;
-    std::array<opcodeFunc, 0xFF + 1> tableE;
-    std::array<opcodeFunc, 0xFF + 1> tableF;
 };
